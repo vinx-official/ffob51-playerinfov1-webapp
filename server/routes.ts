@@ -29,23 +29,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      const accountInfo = data.AccountInfo || {};
+      const socialInfo = data.socialInfo || {};
+      const clanInfo = data.clanBasicInfo || {};
+      
       const playerData = {
         uid: uid,
-        name: data.name || data.nickname || data.playerName || data.BasicInfo?.nickname,
-        level: data.level || data.BasicInfo?.level || data.accountLevel,
-        country: data.country || data.region || data.BasicInfo?.region,
-        region: data.region || data.BasicInfo?.region,
-        accountCreated: data.accountCreated || data.createTime || data.BasicInfo?.createTime,
-        lastLogin: data.lastLogin || data.lastLoginTime || data.BasicInfo?.lastLoginTime,
+        name: accountInfo.AccountNickname || data.name || data.nickname || data.playerName || data.BasicInfo?.nickname,
+        level: accountInfo.AccountLevel || data.level || data.BasicInfo?.level || data.accountLevel,
+        country: accountInfo.AccountRegion || data.country || data.region || data.BasicInfo?.region,
+        region: accountInfo.AccountRegion || data.region || data.BasicInfo?.region,
+        accountCreated: data.createAt || data.accountCreated || data.createTime || data.BasicInfo?.createTime,
+        lastLogin: accountInfo.AccountLastLoginAt || data.lastLogin || data.lastLoginTime || data.BasicInfo?.lastLoginTime,
         kills: data.kills || data.totalKills || data.Stats?.kills || data.lifeTimeStats?.kills,
         matches: data.matches || data.totalMatches || data.Stats?.matches || data.lifeTimeStats?.matches,
         wins: data.wins || data.totalWins || data.Stats?.wins || data.lifeTimeStats?.wins,
-        avatarUrl: data.avatar || data.avatarUrl || data.profilePic || data.BasicInfo?.avatar,
-        rank: data.rank || data.rankingInfo?.rank || data.BadgeInfo?.title,
-        tier: data.tier || data.rankingInfo?.tier || data.BadgeInfo?.level,
-        experience: data.experience || data.exp || data.totalExp,
-        guild: data.guild || data.guildName || data.clan,
-        signature: data.signature || data.bio || data.description,
+        avatarUrl: accountInfo.AccountHeadPic || data.avatar || data.avatarUrl || data.profilePic || data.BasicInfo?.avatar,
+        rank: accountInfo.AccountRank || data.rank || data.rankingInfo?.rank || data.BadgeInfo?.title,
+        tier: accountInfo.AccountRankingPoints || data.tier || data.rankingInfo?.tier || data.BadgeInfo?.level,
+        experience: accountInfo.AccountEXP || data.experience || data.exp || data.totalExp,
+        guild: clanInfo.clanName || data.guild || data.guildName || data.clan,
+        signature: socialInfo.signature || data.signature || data.bio || data.description,
+        liked: accountInfo.AccountLiked,
+        seasonId: accountInfo.AccountSeasonId,
         ...data
       };
 

@@ -5,15 +5,31 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Search, Target, Zap, Trophy, Crosshair, User, Globe, Calendar, Swords, Medal, Crown } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Search, Target, Zap, Trophy, Crosshair, User, Globe, Calendar, Swords, Medal, Crown, Heart, Star, Shield, Flame, Award, Clock, Gem, Users } from "lucide-react";
 import { SiYoutube, SiInstagram, SiWhatsapp, SiTelegram, SiX } from "react-icons/si";
 import type { Player, ApiResponse } from "@shared/schema";
+
+interface ExtendedPlayer extends Player {
+  AccountInfo?: any;
+  AccountProfileInfo?: any;
+  captainBasicInfo?: any;
+  clanBasicInfo?: any;
+  creditScoreInfo?: any;
+  petInfo?: any;
+  releaseVersion?: string;
+  createAt?: string;
+  showBrRank?: number;
+  showCsRank?: number;
+  socialInfo?: any;
+  [key: string]: any;
+}
 
 export default function Home() {
   const [uid, setUid] = useState("");
   const [searchUid, setSearchUid] = useState<string | null>(null);
 
-  const { data, isLoading, error, refetch } = useQuery<Player>({
+  const { data, isLoading, error, refetch } = useQuery<ExtendedPlayer>({
     queryKey: ["/api/player", searchUid],
     enabled: !!searchUid,
     queryFn: async () => {
@@ -41,6 +57,23 @@ export default function Home() {
     { icon: SiTelegram, href: "https://telegram.org", label: "Telegram", color: "hover:text-blue-400" },
     { icon: SiX, href: "https://x.com", label: "X (Twitter)", color: "hover:text-foreground" },
   ];
+
+  const StatCard = ({ icon: Icon, label, value, neonColor = "cyan", animation = "" }: any) => {
+    const borderClass = neonColor === "cyan" ? "neon-border-cyan" : neonColor === "magenta" ? "neon-border-magenta" : "neon-border-yellow";
+    const glowClass = neonColor === "cyan" ? "text-glow-cyan" : neonColor === "magenta" ? "text-glow-magenta" : "text-glow-yellow";
+    
+    return (
+      <Card className={`p-4 backdrop-blur-glass ${borderClass} hover:scale-105 transition-transform duration-300 hover-elevate group`}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs text-muted-foreground mb-1">{label}</p>
+            <p className={`text-2xl font-black ${glowClass}`}>{value || "N/A"}</p>
+          </div>
+          <Icon className={`w-6 h-6 text-${neonColor === "cyan" ? "primary" : neonColor === "magenta" ? "secondary" : "accent"} ${animation}`} />
+        </div>
+      </Card>
+    );
+  };
 
   return (
     <div className="min-h-screen relative overflow-hidden">
@@ -135,6 +168,7 @@ export default function Home() {
 
         {data && !isLoading && (
           <div className="space-y-8 animate-fade-in-up">
+            {/* Profile Header */}
             <Card className="p-8 backdrop-blur-glass neon-border-cyan relative overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl" />
               <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
@@ -167,7 +201,7 @@ export default function Home() {
                       {data.rank && (
                         <Badge className="bg-gradient-to-r from-accent to-secondary text-base px-3 py-1">
                           <Medal className="w-4 h-4 mr-1" />
-                          {data.rank}
+                          Rank {data.rank}
                         </Badge>
                       )}
                     </div>
@@ -182,8 +216,8 @@ export default function Home() {
                     )}
                     {data.guild && (
                       <div className="flex items-center gap-2">
-                        <Trophy className="w-4 h-4 text-accent" />
-                        <span>{data.guild}</span>
+                        <Users className="w-4 h-4 text-accent" />
+                        <span>Guild: {data.guild}</span>
                       </div>
                     )}
                   </div>
@@ -195,79 +229,134 @@ export default function Home() {
               </div>
             </Card>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {data.kills !== undefined && (
-                <Card className="p-6 backdrop-blur-glass neon-border-cyan hover:scale-105 transition-transform duration-300 hover-elevate group">
-                  <div className="flex items-center justify-between mb-4">
-                    <Swords className="w-8 h-8 text-primary group-hover:animate-pulse" />
-                    <div className="text-right">
-                      <p className="text-sm text-muted-foreground mb-1">Total Kills</p>
-                      <p className="text-3xl font-black text-glow-cyan">{data.kills}</p>
+            {/* Stats Tabs */}
+            <Tabs defaultValue="combat" className="w-full">
+              <TabsList className="grid w-full grid-cols-4 bg-card/50 border border-primary/20 p-1 h-auto">
+                <TabsTrigger value="combat" className="data-[state=active]:neon-border-cyan">Combat</TabsTrigger>
+                <TabsTrigger value="account" className="data-[state=active]:neon-border-magenta">Account</TabsTrigger>
+                <TabsTrigger value="competitive" className="data-[state=active]:neon-border-yellow">Competitive</TabsTrigger>
+                <TabsTrigger value="special" className="data-[state=active]:neon-border-cyan">Special</TabsTrigger>
+              </TabsList>
+
+              {/* Combat Stats */}
+              <TabsContent value="combat" className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <StatCard icon={Swords} label="Total Kills" value={data.kills} neonColor="cyan" animation="group-hover:animate-pulse" />
+                  <StatCard icon={Target} label="Matches Played" value={data.matches} neonColor="magenta" animation="group-hover:animate-spin-slow" />
+                  <StatCard icon={Trophy} label="Wins" value={data.wins} neonColor="yellow" animation="group-hover:animate-float" />
+                  <StatCard icon={Flame} label="Win Rate" value={data.matches && data.wins ? `${((parseInt(String(data.wins)) / parseInt(String(data.matches))) * 100).toFixed(1)}%` : "N/A"} neonColor="cyan" />
+                </div>
+              </TabsContent>
+
+              {/* Account Stats */}
+              <TabsContent value="account" className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <StatCard icon={Zap} label="Experience" value={data.AccountInfo?.AccountEXP || data.experience} neonColor="cyan" animation="group-hover:animate-pulse" />
+                  <StatCard icon={Heart} label="Likes/Reputation" value={data.AccountInfo?.AccountLiked} neonColor="magenta" />
+                  <StatCard icon={Gem} label="Badge Count" value={data.AccountInfo?.AccountBadgeCnt} neonColor="yellow" />
+                  <StatCard icon={Calendar} label="Season" value={data.AccountInfo?.AccountSeasonId} neonColor="cyan" />
+                  <StatCard icon={Clock} label="Last Login" value={data.lastLogin ? new Date(parseInt(String(data.AccountInfo?.AccountLastLoginAt || 0)) * 1000).toLocaleDateString() : "N/A"} neonColor="magenta" />
+                  <StatCard icon={Shield} label="Account Level" value={data.AccountInfo?.AccountLevel || data.level} neonColor="yellow" />
+                  <StatCard icon={User} label="Account Type" value={data.AccountInfo?.AccountType === 1 ? "Normal" : "VIP"} neonColor="cyan" />
+                  <StatCard icon={Flame} label="Credit Score" value={data.creditScoreInfo?.creditScore} neonColor="magenta" />
+                </div>
+              </TabsContent>
+
+              {/* Competitive Stats */}
+              <TabsContent value="competitive" className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <StatCard icon={Medal} label="BR Rank" value={data.AccountInfo?.AccountRank} neonColor="cyan" animation="group-hover:pulse" />
+                  <StatCard icon={Trophy} label="BR Ranking Points" value={data.AccountInfo?.AccountRankingPoints} neonColor="magenta" />
+                  <StatCard icon={Star} label="Max BR Rank" value={data.AccountInfo?.MaxRank} neonColor="yellow" />
+                  <StatCard icon={Award} label="CS Rank" value={data.AccountInfo?.CsRank} neonColor="cyan" />
+                  <StatCard icon={Flame} label="CS Ranking Points" value={data.AccountInfo?.CsRankingPoints} neonColor="magenta" />
+                  <StatCard icon={Shield} label="Max CS Rank" value={data.AccountInfo?.CsMaxRank} neonColor="yellow" />
+                  <StatCard icon={Gem} label="Tier" value={data.tier || data.AccountInfo?.title} neonColor="cyan" />
+                  <StatCard icon={Crown} label="Show BR Rank" value={data.showBrRank ? "Yes" : "No"} neonColor="magenta" />
+                </div>
+              </TabsContent>
+
+              {/* Special Info */}
+              <TabsContent value="special" className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {data.captainBasicInfo && (
+                    <>
+                      <StatCard icon={Crown} label="Captain Level" value={data.captainBasicInfo.level} neonColor="yellow" />
+                      <StatCard icon={Medal} label="Captain Rank" value={data.captainBasicInfo.rank} neonColor="cyan" />
+                      <StatCard icon={Trophy} label="Captain CS Rank" value={data.captainBasicInfo.csRank} neonColor="magenta" />
+                    </>
+                  )}
+                  {data.clanBasicInfo && (
+                    <>
+                      <StatCard icon={Users} label="Clan Name" value={data.clanBasicInfo.clanName?.substring(0, 15)} neonColor="cyan" />
+                      <StatCard icon={Gem} label="Clan Level" value={data.clanBasicInfo.clanLevel} neonColor="magenta" />
+                      <StatCard icon={Shield} label="Clan Members" value={data.clanBasicInfo.memberNum} neonColor="yellow" />
+                      <StatCard icon={Crown} label="Clan Capacity" value={data.clanBasicInfo.capacity} neonColor="cyan" />
+                    </>
+                  )}
+                  {data.petInfo && (
+                    <>
+                      <StatCard icon={Star} label="Pet Level" value={data.petInfo.level} neonColor="magenta" />
+                      <StatCard icon={Zap} label="Pet EXP" value={data.petInfo.exp} neonColor="yellow" />
+                    </>
+                  )}
+                  <StatCard icon={Zap} label="Game Version" value={data.releaseVersion} neonColor="cyan" />
+                </div>
+              </TabsContent>
+            </Tabs>
+
+            {/* Additional Info Cards */}
+            {(data.captainBasicInfo || data.clanBasicInfo || data.petInfo || data.creditScoreInfo) && (
+              <div className="space-y-4">
+                {data.captainBasicInfo && (
+                  <Card className="p-6 backdrop-blur-glass neon-border-magenta">
+                    <h3 className="text-xl font-bold text-glow-magenta mb-4">Captain Information</h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-sm">
+                      <div className="bg-card/50 p-3 rounded border border-primary/20">
+                        <p className="text-muted-foreground mb-1">Nickname</p>
+                        <p className="font-bold text-glow-cyan">{data.captainBasicInfo.nickname}</p>
+                      </div>
+                      <div className="bg-card/50 p-3 rounded border border-primary/20">
+                        <p className="text-muted-foreground mb-1">Badges</p>
+                        <p className="font-bold text-glow-magenta">{data.captainBasicInfo.badgeCnt}</p>
+                      </div>
+                      <div className="bg-card/50 p-3 rounded border border-primary/20">
+                        <p className="text-muted-foreground mb-1">Region</p>
+                        <p className="font-bold text-glow-yellow">{data.captainBasicInfo.region}</p>
+                      </div>
+                      <div className="bg-card/50 p-3 rounded border border-primary/20">
+                        <p className="text-muted-foreground mb-1">Max Rank</p>
+                        <p className="font-bold text-glow-cyan">{data.captainBasicInfo.maxRank}</p>
+                      </div>
+                      <div className="bg-card/50 p-3 rounded border border-primary/20">
+                        <p className="text-muted-foreground mb-1">Elite Pass</p>
+                        <p className="font-bold text-glow-magenta">{data.captainBasicInfo.hasElitePass ? "Yes" : "No"}</p>
+                      </div>
                     </div>
-                  </div>
-                </Card>
-              )}
-              
-              {data.matches !== undefined && (
-                <Card className="p-6 backdrop-blur-glass neon-border-magenta hover:scale-105 transition-transform duration-300 hover-elevate group">
-                  <div className="flex items-center justify-between mb-4">
-                    <Target className="w-8 h-8 text-secondary group-hover:animate-spin-slow" />
-                    <div className="text-right">
-                      <p className="text-sm text-muted-foreground mb-1">Matches Played</p>
-                      <p className="text-3xl font-black text-glow-magenta">{data.matches}</p>
+                  </Card>
+                )}
+
+                {data.creditScoreInfo && (
+                  <Card className="p-6 backdrop-blur-glass neon-border-yellow">
+                    <h3 className="text-xl font-bold text-glow-yellow mb-4">Credit Score Information</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div className="bg-card/50 p-4 rounded border border-primary/20">
+                        <p className="text-muted-foreground mb-2">Credit Score</p>
+                        <p className="text-3xl font-black text-glow-cyan">{data.creditScoreInfo.creditScore}</p>
+                      </div>
+                      <div className="bg-card/50 p-4 rounded border border-primary/20">
+                        <p className="text-muted-foreground mb-2">Reward State</p>
+                        <p className="text-lg font-bold text-glow-magenta">{data.creditScoreInfo.rewardState}</p>
+                      </div>
+                      <div className="bg-card/50 p-4 rounded border border-primary/20">
+                        <p className="text-muted-foreground mb-2">Summary Ends</p>
+                        <p className="text-sm font-bold text-glow-yellow">{new Date(data.creditScoreInfo.periodicSummaryEndTime * 1000).toLocaleDateString()}</p>
+                      </div>
                     </div>
-                  </div>
-                </Card>
-              )}
-              
-              {data.wins !== undefined && (
-                <Card className="p-6 backdrop-blur-glass neon-border-yellow hover:scale-105 transition-transform duration-300 hover-elevate group">
-                  <div className="flex items-center justify-between mb-4">
-                    <Trophy className="w-8 h-8 text-accent group-hover:animate-float" />
-                    <div className="text-right">
-                      <p className="text-sm text-muted-foreground mb-1">Wins</p>
-                      <p className="text-3xl font-black text-glow-yellow">{data.wins}</p>
-                    </div>
-                  </div>
-                </Card>
-              )}
-              
-              {data.experience !== undefined && (
-                <Card className="p-6 backdrop-blur-glass neon-border-cyan hover:scale-105 transition-transform duration-300 hover-elevate group">
-                  <div className="flex items-center justify-between mb-4">
-                    <Zap className="w-8 h-8 text-primary group-hover:animate-pulse" />
-                    <div className="text-right">
-                      <p className="text-sm text-muted-foreground mb-1">Experience</p>
-                      <p className="text-3xl font-black text-glow-cyan">{data.experience}</p>
-                    </div>
-                  </div>
-                </Card>
-              )}
-              
-              {data.tier && (
-                <Card className="p-6 backdrop-blur-glass neon-border-magenta hover:scale-105 transition-transform duration-300 hover-elevate group">
-                  <div className="flex items-center justify-between mb-4">
-                    <Medal className="w-8 h-8 text-secondary group-hover:animate-pulse" />
-                    <div className="text-right">
-                      <p className="text-sm text-muted-foreground mb-1">Tier</p>
-                      <p className="text-2xl font-black text-glow-magenta">{data.tier}</p>
-                    </div>
-                  </div>
-                </Card>
-              )}
-              
-              {data.lastLogin && (
-                <Card className="p-6 backdrop-blur-glass neon-border-yellow hover:scale-105 transition-transform duration-300 hover-elevate group">
-                  <div className="flex items-center justify-between mb-4">
-                    <Calendar className="w-8 h-8 text-accent group-hover:animate-pulse" />
-                    <div className="text-right">
-                      <p className="text-sm text-muted-foreground mb-1">Last Login</p>
-                      <p className="text-lg font-bold text-glow-yellow">{data.lastLogin}</p>
-                    </div>
-                  </div>
-                </Card>
-              )}
-            </div>
+                  </Card>
+                )}
+              </div>
+            )}
           </div>
         )}
 

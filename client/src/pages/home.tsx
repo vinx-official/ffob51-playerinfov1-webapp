@@ -182,29 +182,69 @@ export default function Home() {
                 <div>
                   <h3 className="text-lg font-bold mb-4 text-yellow-400">Battle Royale</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <AnimatedStat icon={Medal} label="BR Rank" value={data.AccountInfo?.AccountRank} />
-                    <AnimatedStat icon={Star} label="BR Points" value={data.AccountInfo?.AccountRankingPoints} />
-                    <AnimatedStat icon={Trophy} label="Max Rank" value={data.AccountInfo?.MaxRank} />
+                    <AnimatedStat icon={Medal} label="BR Rank" value={data.AccountInfo?.AccountRank || "N/A"} />
+                    <AnimatedStat icon={Star} label="BR Points" value={data.AccountInfo?.AccountRankingPoints || "N/A"} />
+                    <AnimatedStat icon={Trophy} label="Max BR Rank" value={data.AccountInfo?.MaxRank || "N/A"} />
+                    <AnimatedStat icon={Shield} label="Show BR" value={data.showBrRank ? "Yes" : "No"} />
+                  </div>
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold mb-4 text-orange-400">Clash Squad</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <AnimatedStat icon={Medal} label="CS Rank" value={data.AccountInfo?.CsRank || "N/A"} />
+                    <AnimatedStat icon={Star} label="CS Points" value={data.AccountInfo?.CsRankingPoints || "N/A"} />
+                    <AnimatedStat icon={Trophy} label="Max CS Rank" value={data.AccountInfo?.CsMaxRank || "N/A"} />
+                    <AnimatedStat icon={Shield} label="Show CS" value={data.showCsRank ? "Yes" : "No"} />
                   </div>
                 </div>
               </TabsContent>
 
               <TabsContent value="extras" className="space-y-6 mt-6">
-                {data.captainBasicInfo && (
+                {data.captainBasicInfo ? (
                   <div>
                     <h3 className="text-lg font-bold mb-4 text-orange-400">Captain Stats</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <AnimatedStat icon={Crown} label="Level" value={data.captainBasicInfo.level} />
-                      <AnimatedStat icon={Medal} label="Rank" value={data.captainBasicInfo.rank} />
+                      <AnimatedStat icon={Crown} label="Captain Level" value={data.captainBasicInfo.level} />
+                      <AnimatedStat icon={Medal} label="Captain Rank" value={data.captainBasicInfo.rank} />
+                      <AnimatedStat icon={Star} label="CS Rank" value={data.captainBasicInfo.csRank} />
+                      <AnimatedStat icon={Heart} label="Likes" value={data.captainBasicInfo.liked} />
                     </div>
                   </div>
+                ) : (
+                  <div className="p-6 rounded-2xl bg-white/5 border border-white/20">
+                    <p className="text-gray-400">No captain information available</p>
+                  </div>
                 )}
-                {data.creditScoreInfo && (
+
+                {data.clanBasicInfo ? (
+                  <div>
+                    <h3 className="text-lg font-bold mb-4 text-yellow-400">Clan Information</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <AnimatedStat icon={Users} label="Clan Name" value={data.clanBasicInfo.clanName} />
+                      <AnimatedStat icon={Gem} label="Clan Level" value={data.clanBasicInfo.clanLevel} />
+                      <AnimatedStat icon={Heart} label="Members" value={data.clanBasicInfo.memberNum} />
+                      <AnimatedStat icon={Trophy} label="Capacity" value={data.clanBasicInfo.capacity} />
+                    </div>
+                  </div>
+                ) : null}
+
+                {data.creditScoreInfo ? (
                   <div className="p-8 rounded-2xl bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border border-yellow-400/30">
                     <p className="text-sm text-gray-400 mb-2">CREDIT SCORE</p>
                     <p className="text-5xl font-black bg-gradient-to-r from-yellow-400 to-orange-400 bg-clip-text text-transparent">{data.creditScoreInfo.creditScore}/100</p>
                   </div>
-                )}
+                ) : null}
+
+                {data.petInfo ? (
+                  <div>
+                    <h3 className="text-lg font-bold mb-4 text-orange-400">Pet Information</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <AnimatedStat icon={Star} label="Pet Level" value={data.petInfo.level} />
+                      <AnimatedStat icon={Zap} label="Pet EXP" value={data.petInfo.exp} />
+                      <AnimatedStat icon={Heart} label="Selected" value={data.petInfo.isSelected ? "Yes" : "No"} />
+                    </div>
+                  </div>
+                ) : null}
               </TabsContent>
             </Tabs>
           </div>

@@ -6,9 +6,9 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Target, Zap, Trophy, Crosshair, User, Globe, Calendar, Swords, Medal, Crown, Heart, Star, Shield, Flame, Award, Clock, Gem, Users, Cpu, Layers } from "lucide-react";
+import { Search, Target, Zap, Trophy, Crosshair, User, Globe, Calendar, Swords, Medal, Crown, Heart, Star, Shield, Flame, Award, Clock, Gem, Users, Cpu } from "lucide-react";
 import { SiYoutube, SiInstagram, SiWhatsapp, SiTelegram, SiX } from "react-icons/si";
-import type { Player, ApiResponse } from "@shared/schema";
+import type { Player } from "@shared/schema";
 import ffMaxLogo from "@assets/FREE_FIRE_MAX_LOGO.PNG_1764070538271.png";
 
 interface ExtendedPlayer extends Player {
@@ -51,392 +51,354 @@ export default function Home() {
     }
   };
 
-  const socialLinks = [
-    { icon: SiYoutube, href: "https://youtube.com", label: "YouTube", color: "hover:text-red-500" },
-    { icon: SiInstagram, href: "https://instagram.com", label: "Instagram", color: "hover:text-pink-500" },
-    { icon: SiWhatsapp, href: "https://whatsapp.com", label: "WhatsApp", color: "hover:text-green-500" },
-    { icon: SiTelegram, href: "https://telegram.org", label: "Telegram", color: "hover:text-blue-400" },
-    { icon: SiX, href: "https://x.com", label: "X (Twitter)", color: "hover:text-gray-700" },
-  ];
-
-  const StatCard = ({ icon: Icon, label, value }: any) => {
+  const StatBox = ({ icon: Icon, label, value, size = "sm" }: any) => {
     if (value === undefined || value === null || value === "") return null;
     
+    const isLarge = size === "lg";
     return (
-      <Card className="p-4 backdrop-blur-glass border-2 border-yellow-300 hover:scale-105 transition-transform duration-300 hover-elevate group bg-white">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex-1 min-w-0">
-            <p className="text-xs text-gray-600 mb-1 truncate font-bold">{label}</p>
-            <p className="text-2xl font-black text-yellow-600 truncate">{String(value).substring(0, 30)}</p>
-          </div>
-          <Icon className="w-6 h-6 text-yellow-500 flex-shrink-0" />
+      <div className={`rounded-lg p-4 bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-yellow-300 shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-1 ${isLarge ? "col-span-2 p-6" : ""}`}>
+        <div className="flex items-start justify-between gap-3 mb-2">
+          <span className={`text-gray-600 font-bold ${isLarge ? "text-lg" : "text-sm"}`}>{label}</span>
+          <Icon className="w-5 h-5 text-yellow-600 flex-shrink-0" />
         </div>
-      </Card>
+        <p className={`font-black text-yellow-600 ${isLarge ? "text-4xl" : "text-2xl"} drop-shadow-sm`}>
+          {String(value).substring(0, 40)}
+        </p>
+      </div>
     );
   };
 
-  const DataGrid = ({ items }: any) => (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-      {items.map((item: any, idx: number) => (
-        <Card key={idx} className="p-3 backdrop-blur-glass border-2 border-yellow-300 hover-elevate bg-white">
-          <p className="text-xs text-gray-700 truncate font-bold">{item.label}</p>
-          <p className="text-sm font-black text-yellow-600 truncate mt-1">{String(item.value).substring(0, 25)}</p>
-        </Card>
-      ))}
-    </div>
-  );
-
   return (
-    <div className="min-h-screen relative overflow-hidden bg-white">
-      {/* Background gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-yellow-50 via-white to-orange-50 pointer-events-none" />
-      
-      <div className="relative z-10 container mx-auto px-4 py-8">
-        <div className="min-h-[60vh] flex flex-col items-center justify-center gap-8 mb-12">
-          <div className="text-center space-y-4 animate-fade-in-up">
-            {/* Logo */}
-            <img src={ffMaxLogo} alt="Free Fire Max" className="h-20 mx-auto drop-shadow-lg" />
-            
-            <h1 className="text-5xl md:text-7xl font-black text-yellow-600 tracking-wider drop-shadow-md">
-              PLAYER STATS
-            </h1>
-            <h2 className="text-2xl md:text-3xl font-bold text-orange-600">
-              Complete Analytics & Statistics
-            </h2>
-            
-            <p className="text-lg md:text-xl text-gray-700 font-medium max-w-2xl mx-auto">
-              Track your performance, analyze your stats, dominate the battlefield
-            </p>
-          </div>
-
-          <form onSubmit={handleSearch} className="w-full max-w-2xl space-y-4 animate-fade-in-up" style={{ animationDelay: "0.2s" }}>
-            <div className="relative group">
-              <Input
-                type="text"
-                placeholder="Enter Player UID..."
-                value={uid}
-                onChange={(e) => setUid(e.target.value)}
-                className="h-16 text-lg border-3 border-yellow-400 bg-white text-gray-800 placeholder:text-gray-500 focus:border-yellow-500 transition-all duration-300 shadow-md"
-                data-testid="input-uid"
-              />
-              <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 text-yellow-600" />
-            </div>
-            
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full h-14 text-lg font-bold bg-gradient-to-r from-yellow-400 via-yellow-500 to-orange-400 hover:opacity-90 transition-all duration-300 hover:scale-105 text-gray-900 border-0 shadow-lg"
-              data-testid="button-search"
-            >
-              <Target className="w-5 h-5 mr-2" />
-              ANALYZE PLAYER
-            </Button>
-          </form>
+    <div className="min-h-screen bg-white">
+      {/* Header with Logo */}
+      <header className="sticky top-0 z-50 bg-white border-b-2 border-yellow-300 shadow-md backdrop-blur-sm bg-white/90">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <img src={ffMaxLogo} alt="Free Fire Max" className="h-12 drop-shadow-md" />
+          <h1 className="text-2xl font-black text-yellow-600">Player Stats</h1>
         </div>
+      </header>
 
-        {isLoading && (
-          <div className="flex flex-col items-center justify-center gap-6 py-20 animate-fade-in-up">
-            <div className="relative">
-              <div className="w-24 h-24 border-4 border-yellow-200 rounded-full" />
-              <div className="absolute inset-0 w-24 h-24 border-4 border-yellow-500 border-t-transparent rounded-full animate-spin" />
-              <div className="absolute inset-2 w-20 h-20 border-4 border-orange-200 rounded-full" />
-              <div className="absolute inset-2 w-20 h-20 border-4 border-orange-500 border-b-transparent rounded-full animate-spin" style={{ animationDirection: "reverse" }} />
-              <Target className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 text-yellow-600 animate-pulse" />
+      {/* Hero Section */}
+      <section className="relative bg-gradient-to-b from-yellow-50 via-white to-orange-50 py-16 md:py-24">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-yellow-100/30 rounded-full blur-3xl -z-10" />
+        <div className="container mx-auto px-4">
+          <div className="text-center space-y-8 max-w-2xl mx-auto">
+            <div className="space-y-4">
+              <h2 className="text-4xl md:text-6xl font-black text-yellow-600 drop-shadow-lg">
+                TRACK STATS
+              </h2>
+              <p className="text-xl text-gray-700 font-semibold">
+                Get comprehensive analytics for any Free Fire player
+              </p>
             </div>
-            <p className="text-xl font-bold text-yellow-600 animate-pulse">
-              Loading Complete Player Data<span className="animate-pulse">...</span>
-            </p>
+
+            <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <Input
+                  type="text"
+                  placeholder="Enter Player UID..."
+                  value={uid}
+                  onChange={(e) => setUid(e.target.value)}
+                  className="h-14 text-lg border-2 border-yellow-400 bg-white text-gray-800 placeholder:text-gray-500 focus:border-yellow-600 transition-all rounded-lg shadow-md"
+                  data-testid="input-uid"
+                />
+                <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-yellow-600" />
+              </div>
+              <Button
+                type="submit"
+                size="lg"
+                className="h-14 px-8 bg-gradient-to-r from-yellow-400 to-orange-400 hover:from-yellow-500 hover:to-orange-500 text-gray-900 font-bold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 border-0"
+                data-testid="button-search"
+              >
+                Search
+              </Button>
+            </form>
           </div>
-        )}
+        </div>
+      </section>
 
-        {error && (
-          <Card className="max-w-md mx-auto p-8 text-center backdrop-blur-glass border-3 border-red-400 animate-shake bg-white shadow-lg">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center">
-              <Crosshair className="w-8 h-8 text-red-600" />
+      {/* Loading State */}
+      {isLoading && (
+        <section className="py-24">
+          <div className="flex flex-col items-center justify-center gap-6">
+            <div className="relative w-20 h-20">
+              <div className="absolute inset-0 rounded-full border-4 border-yellow-200 animate-pulse" />
+              <div className="absolute inset-0 rounded-full border-4 border-yellow-500 border-t-transparent animate-spin" />
             </div>
-            <h3 className="text-2xl font-bold mb-2 text-red-600">Error</h3>
-            <p className="text-gray-700 mb-6">
-              {error instanceof Error ? error.message : "Failed to fetch player data. Please check the UID and try again."}
-            </p>
-            <Button
-              onClick={() => refetch()}
-              variant="outline"
-              className="border-2 border-yellow-400 text-yellow-600 hover:bg-yellow-50"
-              data-testid="button-retry"
-            >
-              Try Again
-            </Button>
-          </Card>
-        )}
+            <p className="text-xl font-bold text-yellow-600">Loading player data...</p>
+          </div>
+        </section>
+      )}
 
-        {data && !isLoading && (
-          <div className="space-y-8 animate-fade-in-up">
-            {/* Profile Header */}
-            <Card className="p-8 backdrop-blur-glass border-3 border-yellow-400 relative overflow-hidden bg-white shadow-xl">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-yellow-200/30 rounded-full blur-3xl" />
-              <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
-                <div className="relative">
-                  <div className="absolute -inset-2 bg-gradient-to-r from-yellow-400 via-orange-400 to-yellow-500 rounded-full blur opacity-75 animate-pulse" />
-                  <Avatar className="relative w-32 h-32 border-4 border-yellow-400 bg-gradient-to-br from-yellow-100 to-orange-100">
-                    <AvatarImage src={data.avatarUrl} alt={data.name || "Player"} />
-                    <AvatarFallback className="bg-yellow-200 text-3xl font-bold">
-                      <User className="w-16 h-16 text-yellow-600" />
-                    </AvatarFallback>
-                  </Avatar>
+      {/* Error State */}
+      {error && (
+        <section className="py-20">
+          <div className="container mx-auto px-4">
+            <Card className="max-w-md mx-auto p-8 text-center border-3 border-red-400 bg-red-50 shadow-lg">
+              <Crosshair className="w-12 h-12 text-red-600 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold text-red-600 mb-3">Error</h3>
+              <p className="text-gray-700 mb-6">
+                {error instanceof Error ? error.message : "Failed to fetch player data. Please check the UID."}
+              </p>
+              <Button
+                onClick={() => refetch()}
+                className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold rounded-lg"
+              >
+                Try Again
+              </Button>
+            </Card>
+          </div>
+        </section>
+      )}
+
+      {/* Player Data Section */}
+      {data && !isLoading && (
+        <section className="py-12">
+          <div className="container mx-auto px-4 space-y-12">
+            {/* Profile Card */}
+            <Card className="border-3 border-yellow-300 shadow-xl bg-gradient-to-br from-white to-yellow-50 p-8 rounded-xl">
+              <div className="flex flex-col md:flex-row gap-8 items-start">
+                <div className="flex-shrink-0">
+                  <div className="relative">
+                    <div className="absolute -inset-3 bg-gradient-to-br from-yellow-400 to-orange-400 rounded-2xl blur-lg opacity-50" />
+                    <Avatar className="relative w-40 h-40 border-4 border-yellow-400 bg-gradient-to-br from-yellow-100 to-orange-100 shadow-xl">
+                      <AvatarImage src={data.avatarUrl} alt={data.name} />
+                      <AvatarFallback className="bg-yellow-200">
+                        <User className="w-20 h-20 text-yellow-600" />
+                      </AvatarFallback>
+                    </Avatar>
+                  </div>
                 </div>
-                
-                <div className="flex-1 text-center md:text-left space-y-4">
+
+                <div className="flex-1 space-y-6">
                   <div>
-                    <h2 className="text-4xl md:text-5xl font-black text-yellow-600 mb-2 drop-shadow-md">
-                      {data.name || "Unknown Player"}
-                    </h2>
-                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                      <Badge className="bg-yellow-400 text-gray-900 text-lg px-4 py-1 font-bold border-2 border-yellow-600">
-                        <Crown className="w-4 h-4 mr-1" />
-                        Level {data.level || "N/A"}
+                    <h2 className="text-5xl font-black text-yellow-600 mb-4">{data.name}</h2>
+                    <div className="flex flex-wrap gap-3">
+                      <Badge className="bg-yellow-400 text-gray-900 text-base px-4 py-2 font-bold rounded-full border-2 border-yellow-600">
+                        <Crown className="w-4 h-4 mr-2" />
+                        Level {data.level}
                       </Badge>
                       {data.country && (
-                        <Badge variant="outline" className="text-base px-3 py-1 border-2 border-yellow-400 text-gray-800 bg-yellow-50 font-bold">
-                          <Globe className="w-4 h-4 mr-1" />
+                        <Badge className="bg-orange-400 text-gray-900 text-base px-4 py-2 font-bold rounded-full border-2 border-orange-600">
+                          <Globe className="w-4 h-4 mr-2" />
                           {data.country}
                         </Badge>
                       )}
                       {data.rank && (
-                        <Badge className="bg-orange-400 text-gray-900 text-base px-3 py-1 font-bold border-2 border-orange-600">
-                          <Medal className="w-4 h-4 mr-1" />
-                          Rank {data.rank}
+                        <Badge className="bg-yellow-300 text-gray-900 text-base px-4 py-2 font-bold rounded-full border-2 border-yellow-600">
+                          Rank #{data.rank}
                         </Badge>
                       )}
                     </div>
                   </div>
-                  
-                  <div className="flex flex-wrap gap-4 text-sm text-gray-700 font-semibold">
+
+                  <div className="grid grid-cols-2 gap-4">
                     {data.uid && (
-                      <div className="flex items-center gap-2">
-                        <Target className="w-4 h-4 text-yellow-600" />
-                        <span>UID: {data.uid}</span>
+                      <div className="p-4 bg-yellow-100 rounded-lg border-2 border-yellow-300">
+                        <p className="text-sm text-gray-600 font-bold mb-1">UID</p>
+                        <p className="font-bold text-gray-800">{data.uid}</p>
                       </div>
                     )}
                     {data.guild && (
-                      <div className="flex items-center gap-2">
-                        <Users className="w-4 h-4 text-orange-600" />
-                        <span>Guild: {data.guild}</span>
+                      <div className="p-4 bg-orange-100 rounded-lg border-2 border-orange-300">
+                        <p className="text-sm text-gray-600 font-bold mb-1">Guild</p>
+                        <p className="font-bold text-gray-800 truncate">{data.guild}</p>
                       </div>
                     )}
                   </div>
-                  
+
                   {data.signature && (
-                    <p className="text-gray-600 italic">{`"${data.signature}"`}</p>
+                    <div className="p-4 bg-yellow-50 rounded-lg border-2 border-yellow-300 italic text-gray-700">
+                      "{data.signature}"
+                    </div>
                   )}
                 </div>
               </div>
             </Card>
 
-            {/* Comprehensive Tabs */}
-            <Tabs defaultValue="combat" className="w-full">
-              <TabsList className="grid w-full grid-cols-5 bg-yellow-100 border-3 border-yellow-400 p-1 h-auto overflow-x-auto shadow-md">
-                <TabsTrigger value="combat" className="text-xs md:text-sm font-bold text-gray-800 data-[state=active]:bg-yellow-400 data-[state=active]:text-gray-900">Combat</TabsTrigger>
-                <TabsTrigger value="account" className="text-xs md:text-sm font-bold text-gray-800 data-[state=active]:bg-yellow-400 data-[state=active]:text-gray-900">Account</TabsTrigger>
-                <TabsTrigger value="ranking" className="text-xs md:text-sm font-bold text-gray-800 data-[state=active]:bg-yellow-400 data-[state=active]:text-gray-900">Ranking</TabsTrigger>
-                <TabsTrigger value="social" className="text-xs md:text-sm font-bold text-gray-800 data-[state=active]:bg-yellow-400 data-[state=active]:text-gray-900">Social</TabsTrigger>
-                <TabsTrigger value="details" className="text-xs md:text-sm font-bold text-gray-800 data-[state=active]:bg-yellow-400 data-[state=active]:text-gray-900">All Data</TabsTrigger>
+            {/* Stats Grid */}
+            <Tabs defaultValue="overview" className="w-full">
+              <TabsList className="grid w-full grid-cols-5 bg-yellow-100 border-2 border-yellow-400 p-2 rounded-lg shadow-md h-auto">
+                <TabsTrigger value="overview" className="font-bold text-gray-800 data-[state=active]:bg-yellow-400 rounded-md">Overview</TabsTrigger>
+                <TabsTrigger value="combat" className="font-bold text-gray-800 data-[state=active]:bg-yellow-400 rounded-md">Combat</TabsTrigger>
+                <TabsTrigger value="account" className="font-bold text-gray-800 data-[state=active]:bg-yellow-400 rounded-md">Account</TabsTrigger>
+                <TabsTrigger value="ranking" className="font-bold text-gray-800 data-[state=active]:bg-yellow-400 rounded-md">Ranking</TabsTrigger>
+                <TabsTrigger value="extras" className="font-bold text-gray-800 data-[state=active]:bg-yellow-400 rounded-md">Extras</TabsTrigger>
               </TabsList>
 
-              {/* Combat Stats */}
-              <TabsContent value="combat" className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <StatCard icon={Swords} label="Total Kills" value={data.kills} />
-                  <StatCard icon={Target} label="Matches Played" value={data.matches} />
-                  <StatCard icon={Trophy} label="Wins" value={data.wins} />
-                  <StatCard icon={Flame} label="Win Rate" value={data.matches && data.wins ? `${((parseInt(String(data.wins)) / parseInt(String(data.matches))) * 100).toFixed(2)}%` : "N/A"} />
+              {/* Overview Tab */}
+              <TabsContent value="overview" className="mt-8 space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <StatBox icon={Swords} label="Kills" value={data.kills} size="lg" />
+                  <StatBox icon={Trophy} label="Wins" value={data.wins} size="lg" />
+                  <StatBox icon={Target} label="Matches" value={data.matches} size="lg" />
                 </div>
-              </TabsContent>
-
-              {/* Account Stats */}
-              <TabsContent value="account" className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <StatCard icon={Zap} label="Total Experience" value={data.AccountInfo?.AccountEXP || data.experience} />
-                  <StatCard icon={Heart} label="Account Likes" value={data.AccountInfo?.AccountLiked} />
-                  <StatCard icon={Gem} label="Badge Count" value={data.AccountInfo?.AccountBadgeCnt} />
-                  <StatCard icon={Crown} label="Level" value={data.AccountInfo?.AccountLevel || data.level} />
-                  <StatCard icon={Calendar} label="Season ID" value={data.AccountInfo?.AccountSeasonId} />
-                  <StatCard icon={Shield} label="Account Type" value={data.AccountInfo?.AccountType === 1 ? "Normal" : "VIP"} />
-                  <StatCard icon={Star} label="Badge ID" value={data.AccountInfo?.AccountBadgeId} />
-                  <StatCard icon={Award} label="Banner ID" value={data.AccountInfo?.AccountBannerID} />
-                  <StatCard icon={Users} label="Head Pic ID" value={data.AccountInfo?.AccountHeadPic} />
-                  <StatCard icon={Clock} label="Role" value={data.AccountInfo?.AccountRole === 0 ? "Member" : "Admin"} />
-                  <StatCard icon={Cpu} label="Account ID" value={data.AccountInfo?.AccountID} />
-                </div>
-              </TabsContent>
-
-              {/* Ranking Stats */}
-              <TabsContent value="ranking" className="space-y-6">
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <h3 className="text-xl font-bold text-yellow-600">Battle Royale Ranking</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <StatCard icon={Medal} label="BR Rank" value={data.AccountInfo?.AccountRank} />
-                      <StatCard icon={Star} label="BR Ranking Points" value={data.AccountInfo?.AccountRankingPoints} />
-                      <StatCard icon={Trophy} label="BR Max Rank" value={data.AccountInfo?.MaxRank} />
-                      <StatCard icon={Flame} label="Show BR Rank" value={data.showBrRank ? "Yes" : "No"} />
-                    </div>
+                {data.matches && data.wins && (
+                  <div className="p-6 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-lg border-2 border-yellow-300">
+                    <p className="text-gray-600 font-bold mb-2">Win Rate</p>
+                    <p className="text-5xl font-black text-yellow-600">
+                      {((parseInt(String(data.wins)) / parseInt(String(data.matches))) * 100).toFixed(1)}%
+                    </p>
                   </div>
+                )}
+              </TabsContent>
 
-                  <div className="space-y-2">
-                    <h3 className="text-xl font-bold text-orange-600">Clash Squad Ranking</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <StatCard icon={Medal} label="CS Rank" value={data.AccountInfo?.CsRank} />
-                      <StatCard icon={Star} label="CS Ranking Points" value={data.AccountInfo?.CsRankingPoints} />
-                      <StatCard icon={Trophy} label="CS Max Rank" value={data.AccountInfo?.CsMaxRank} />
-                      <StatCard icon={Flame} label="Show CS Rank" value={data.showCsRank ? "Yes" : "No"} />
-                    </div>
+              {/* Combat Tab */}
+              <TabsContent value="combat" className="mt-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <StatBox icon={Swords} label="Total Kills" value={data.kills} />
+                  <StatBox icon={Target} label="Matches" value={data.matches} />
+                  <StatBox icon={Trophy} label="Wins" value={data.wins} />
+                  <StatBox icon={Flame} label="Win Rate %" value={data.matches && data.wins ? ((parseInt(String(data.wins)) / parseInt(String(data.matches))) * 100).toFixed(1) : "N/A"} />
+                </div>
+              </TabsContent>
+
+              {/* Account Tab */}
+              <TabsContent value="account" className="mt-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <StatBox icon={Zap} label="Experience" value={data.AccountInfo?.AccountEXP || data.experience} />
+                  <StatBox icon={Crown} label="Level" value={data.AccountInfo?.AccountLevel || data.level} />
+                  <StatBox icon={Heart} label="Likes" value={data.AccountInfo?.AccountLiked} />
+                  <StatBox icon={Gem} label="Badges" value={data.AccountInfo?.AccountBadgeCnt} />
+                  <StatBox icon={Calendar} label="Season ID" value={data.AccountInfo?.AccountSeasonId} />
+                  <StatBox icon={Shield} label="Account Type" value={data.AccountInfo?.AccountType === 1 ? "Normal" : "VIP"} />
+                  <StatBox icon={Star} label="Badge ID" value={data.AccountInfo?.AccountBadgeId} />
+                  <StatBox icon={Award} label="Banner ID" value={data.AccountInfo?.AccountBannerID} />
+                </div>
+              </TabsContent>
+
+              {/* Ranking Tab */}
+              <TabsContent value="ranking" className="mt-8 space-y-6">
+                <div>
+                  <h3 className="text-2xl font-bold text-yellow-600 mb-4">Battle Royale</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <StatBox icon={Medal} label="BR Rank" value={data.AccountInfo?.AccountRank} />
+                    <StatBox icon={Star} label="BR Points" value={data.AccountInfo?.AccountRankingPoints} />
+                    <StatBox icon={Trophy} label="Max BR Rank" value={data.AccountInfo?.MaxRank} />
+                    <StatBox icon={Flame} label="Show Rank" value={data.showBrRank ? "Yes" : "No"} />
+                  </div>
+                </div>
+                <div>
+                  <h3 className="text-2xl font-bold text-orange-600 mb-4">Clash Squad</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <StatBox icon={Medal} label="CS Rank" value={data.AccountInfo?.CsRank} />
+                    <StatBox icon={Star} label="CS Points" value={data.AccountInfo?.CsRankingPoints} />
+                    <StatBox icon={Trophy} label="Max CS Rank" value={data.AccountInfo?.CsMaxRank} />
+                    <StatBox icon={Flame} label="Show Rank" value={data.showCsRank ? "Yes" : "No"} />
                   </div>
                 </div>
               </TabsContent>
 
-              {/* Social & Guild Stats */}
-              <TabsContent value="social" className="space-y-6">
+              {/* Extras Tab */}
+              <TabsContent value="extras" className="mt-8 space-y-6">
                 {data.clanBasicInfo && (
-                  <div className="space-y-4">
-                    <h3 className="text-2xl font-bold text-yellow-600 mb-4">Guild / Clan Information</h3>
+                  <div>
+                    <h3 className="text-2xl font-bold text-yellow-600 mb-4">Guild Info</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <StatCard icon={Users} label="Clan Name" value={data.clanBasicInfo.clanName} />
-                      <StatCard icon={Gem} label="Clan ID" value={data.clanBasicInfo.clanId} />
-                      <StatCard icon={Crown} label="Clan Level" value={data.clanBasicInfo.clanLevel} />
-                      <StatCard icon={Heart} label="Clan Members" value={data.clanBasicInfo.memberNum} />
-                      <StatCard icon={Trophy} label="Clan Capacity" value={data.clanBasicInfo.capacity} />
-                      <StatCard icon={User} label="Captain ID" value={data.clanBasicInfo.captainId} />
+                      <StatBox icon={Users} label="Guild Name" value={data.clanBasicInfo.clanName} />
+                      <StatBox icon={Gem} label="Guild Level" value={data.clanBasicInfo.clanLevel} />
+                      <StatBox icon={Heart} label="Members" value={data.clanBasicInfo.memberNum} />
+                      <StatBox icon={Trophy} label="Capacity" value={data.clanBasicInfo.capacity} />
                     </div>
                   </div>
                 )}
 
                 {data.captainBasicInfo && (
-                  <div className="space-y-4">
-                    <h3 className="text-2xl font-bold text-orange-600 mb-4">Captain Information</h3>
+                  <div>
+                    <h3 className="text-2xl font-bold text-orange-600 mb-4">Captain Stats</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <StatCard icon={Crown} label="Captain Nickname" value={data.captainBasicInfo.nickname} />
-                      <StatCard icon={Shield} label="Captain Level" value={data.captainBasicInfo.level} />
-                      <StatCard icon={Medal} label="Captain BR Rank" value={data.captainBasicInfo.rank} />
-                      <StatCard icon={Star} label="Captain CS Rank" value={data.captainBasicInfo.csRank} />
-                      <StatCard icon={Trophy} label="Captain Badges" value={data.captainBasicInfo.badgeCnt} />
-                      <StatCard icon={Globe} label="Captain Region" value={data.captainBasicInfo.region} />
-                      <StatCard icon={Heart} label="Captain Likes" value={data.captainBasicInfo.liked} />
-                      <StatCard icon={Zap} label="Elite Pass" value={data.captainBasicInfo.hasElitePass ? "Yes" : "No"} />
+                      <StatBox icon={Crown} label="Captain Level" value={data.captainBasicInfo.level} />
+                      <StatBox icon={Medal} label="Captain Rank" value={data.captainBasicInfo.rank} />
+                      <StatBox icon={Zap} label="Elite Pass" value={data.captainBasicInfo.hasElitePass ? "Yes" : "No"} />
+                      <StatBox icon={Heart} label="Likes" value={data.captainBasicInfo.liked} />
                     </div>
                   </div>
                 )}
 
                 {data.creditScoreInfo && (
-                  <div className="space-y-4">
-                    <h3 className="text-2xl font-bold text-yellow-600 mb-4">Credit Score System</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <StatCard icon={Star} label="Credit Score" value={data.creditScoreInfo.creditScore} />
-                      <StatCard icon={Award} label="Reward State" value={data.creditScoreInfo.rewardState} />
-                      <StatCard icon={Calendar} label="Summary Ends At" value={data.creditScoreInfo.periodicSummaryEndTime ? new Date(data.creditScoreInfo.periodicSummaryEndTime * 1000).toLocaleDateString() : "N/A"} />
+                  <div>
+                    <h3 className="text-2xl font-bold text-yellow-600 mb-4">Credit Score</h3>
+                    <div className="p-6 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-lg border-2 border-yellow-300">
+                      <p className="text-gray-600 font-bold mb-2">Score</p>
+                      <p className="text-6xl font-black text-yellow-600">{data.creditScoreInfo.creditScore}/100</p>
+                      <p className="text-sm text-gray-700 mt-2">Status: {data.creditScoreInfo.rewardState}</p>
                     </div>
                   </div>
-                )}
-
-                {data.socialInfo?.signature && (
-                  <Card className="p-6 backdrop-blur-glass border-3 border-yellow-400 bg-white shadow-md">
-                    <h3 className="text-lg font-bold text-yellow-600 mb-2">Player Signature</h3>
-                    <p className="text-gray-800 text-lg italic">{data.socialInfo.signature}</p>
-                  </Card>
                 )}
 
                 {data.petInfo && (
-                  <div className="space-y-4">
-                    <h3 className="text-2xl font-bold text-orange-600 mb-4">Pet Information</h3>
+                  <div>
+                    <h3 className="text-2xl font-bold text-orange-600 mb-4">Pet Info</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <StatCard icon={Star} label="Pet ID" value={data.petInfo.id} />
-                      <StatCard icon={Crown} label="Pet Level" value={data.petInfo.level} />
-                      <StatCard icon={Zap} label="Pet Experience" value={data.petInfo.exp} />
-                      <StatCard icon={Heart} label="Selected" value={data.petInfo.isSelected ? "Yes" : "No"} />
-                      <StatCard icon={Gem} label="Skin ID" value={data.petInfo.skinId} />
-                      <StatCard icon={Award} label="Skill ID" value={data.petInfo.selectedSkillId} />
+                      <StatBox icon={Star} label="Pet Level" value={data.petInfo.level} />
+                      <StatBox icon={Zap} label="Pet EXP" value={data.petInfo.exp} />
+                      <StatBox icon={Heart} label="Selected" value={data.petInfo.isSelected ? "Yes" : "No"} />
+                      <StatBox icon={Gem} label="Skin ID" value={data.petInfo.skinId} />
                     </div>
                   </div>
                 )}
-              </TabsContent>
-
-              {/* All Raw Data */}
-              <TabsContent value="details" className="space-y-6">
-                <div className="space-y-4">
-                  <h3 className="text-2xl font-bold text-yellow-600 mb-4">Complete Account Details</h3>
-                  {data.AccountInfo && (
-                    <div className="space-y-2">
-                      <h4 className="text-lg font-bold text-orange-600">Account Information</h4>
-                      <DataGrid items={Object.entries(data.AccountInfo)
-                        .filter(([_, v]) => v !== null && v !== undefined)
-                        .slice(0, 20)
-                        .map(([k, v]) => ({ label: k, value: v }))} />
-                    </div>
-                  )}
-                </div>
-
-                {data.AccountProfileInfo && (
-                  <div className="space-y-4">
-                    <h3 className="text-2xl font-bold text-yellow-600 mb-4">Profile Information</h3>
-                    <DataGrid items={Object.entries(data.AccountProfileInfo)
-                      .filter(([_, v]) => v !== null && v !== undefined)
-                      .slice(0, 20)
-                      .map(([k, v]) => ({ label: k, value: JSON.stringify(v).substring(0, 50) }))} />
-                  </div>
-                )}
-
-                <div className="space-y-4">
-                  <h3 className="text-2xl font-bold text-yellow-600 mb-4">System Information</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <StatCard icon={Cpu} label="Game Version" value={data.releaseVersion} />
-                    <StatCard icon={Calendar} label="Account Created" value={data.createAt ? new Date(parseInt(String(data.createAt)) * 1000).toLocaleDateString() : "N/A"} />
-                    <StatCard icon={Clock} label="Last Login" value={data.AccountInfo?.AccountLastLoginAt ? new Date(parseInt(String(data.AccountInfo.AccountLastLoginAt)) * 1000).toLocaleDateString() : "N/A"} />
-                  </div>
-                </div>
-
-                <Card className="p-6 backdrop-blur-glass border-3 border-yellow-400 bg-white shadow-md">
-                  <h3 className="text-lg font-bold text-yellow-600 mb-4">Raw API Response (JSON)</h3>
-                  <div className="bg-yellow-50 p-4 rounded text-xs text-gray-700 overflow-auto max-h-96 font-mono border-2 border-yellow-300">
-                    <pre>{JSON.stringify(data, null, 2).substring(0, 2000)}...</pre>
-                  </div>
-                </Card>
               </TabsContent>
             </Tabs>
-          </div>
-        )}
 
-        <div className="mt-20 text-center space-y-8">
-          <div className="space-y-4">
-            <h3 className="text-2xl font-bold text-yellow-600">Connect With Us</h3>
-            <div className="flex items-center justify-center gap-6">
-              {socialLinks.map((social) => {
-                const Icon = social.icon;
-                return (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`group relative`}
-                    aria-label={social.label}
-                    data-testid={`link-${social.label.toLowerCase()}`}
-                  >
-                    <div className="absolute -inset-2 bg-gradient-to-r from-yellow-400 via-orange-400 to-yellow-500 rounded-full opacity-0 group-hover:opacity-75 blur transition-opacity duration-300" />
-                    <div className="relative w-14 h-14 rounded-full bg-white border-3 border-yellow-400 flex items-center justify-center hover:scale-110 transition-all duration-300 hover-elevate group-hover:border-orange-500 shadow-md">
-                      <Icon className={`w-6 h-6 transition-colors ${social.color}`} />
-                    </div>
-                  </a>
-                );
-              })}
+            {/* System Info */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-6 bg-yellow-50 rounded-lg border-2 border-yellow-300">
+              <div>
+                <p className="text-sm text-gray-600 font-bold mb-2">Game Version</p>
+                <p className="text-lg font-bold text-gray-800">{data.releaseVersion || "N/A"}</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-600 font-bold mb-2">Account Created</p>
+                <p className="text-lg font-bold text-gray-800">
+                  {data.createAt ? new Date(parseInt(String(data.createAt)) * 1000).toLocaleDateString() : "N/A"}
+                </p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-600 font-bold mb-2">Last Active</p>
+                <p className="text-lg font-bold text-gray-800">
+                  {data.AccountInfo?.AccountLastLoginAt ? new Date(parseInt(String(data.AccountInfo.AccountLastLoginAt)) * 1000).toLocaleDateString() : "N/A"}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Footer */}
+      <footer className="border-t-3 border-yellow-300 bg-gradient-to-r from-yellow-50 to-orange-50 py-12 mt-16">
+        <div className="container mx-auto px-4 space-y-6">
+          <div className="text-center">
+            <p className="text-lg font-bold text-gray-800 mb-4">Connect With Us</p>
+            <div className="flex justify-center gap-4">
+              {[
+                { icon: SiYoutube, href: "https://youtube.com", label: "YouTube" },
+                { icon: SiInstagram, href: "https://instagram.com", label: "Instagram" },
+                { icon: SiWhatsapp, href: "https://whatsapp.com", label: "WhatsApp" },
+                { icon: SiTelegram, href: "https://telegram.org", label: "Telegram" },
+                { icon: SiX, href: "https://x.com", label: "X" },
+              ].map(({ icon: Icon, href, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative"
+                  data-testid={`link-${label.toLowerCase()}`}
+                >
+                  <div className="w-12 h-12 rounded-full bg-white border-2 border-yellow-400 flex items-center justify-center group-hover:border-orange-500 group-hover:scale-110 transition-all duration-300 shadow-md">
+                    <Icon className="w-6 h-6 text-yellow-600 group-hover:text-orange-600" />
+                  </div>
+                </a>
+              ))}
             </div>
           </div>
 
-          <footer className="py-8 border-t-3 border-yellow-400 bg-yellow-50">
-            <p className="text-gray-800 font-bold text-lg">
+          <div className="text-center border-t-2 border-yellow-300 pt-6">
+            <p className="text-gray-800 font-bold">
               Created by <span className="text-yellow-600">VINX</span> & <span className="text-orange-600">MXT</span>
             </p>
-          </footer>
+          </div>
         </div>
-      </div>
+      </footer>
     </div>
   );
 }
